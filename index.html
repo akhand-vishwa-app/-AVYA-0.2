@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AVYA - अखंड विश्व युवा अर्चना</title>
+    <style>
+        :root { --primary: #ff4500; --secondary: #2e7d32; --gold: #d4af37; --light: #f4f7f6; }
+        body { font-family: 'Arial', sans-serif; margin: 0; background: var(--light); color: #333; }
+        .container { padding: 15px; max-width: 600px; margin: auto; }
+        
+        /* Utility Classes */
+        .card-box { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-top: 15px; }
+        .hidden { display: none; }
+        .btn { width: 100%; padding: 14px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-sec { background: var(--secondary); color: white; }
+        
+        /* Notice & Menu */
+        #notice-bar { background: #fff3cd; padding: 12px; border: 1px solid #ffeeba; color: #856404; font-weight: bold; margin-bottom: 10px; border-radius: 8px; }
+        .top-nav { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+
+        /* Professional ID Card */
+        #membership-card { 
+            width: 330px; height: 200px; border-radius: 12px; margin: 20px auto;
+            background: linear-gradient(135deg, #fff 60%, #fff0e6 100%);
+            border: 2px solid var(--primary); position: relative; padding: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1); text-align: left;
+        }
+        .card-logo { color: var(--primary); font-size: 18px; font-weight: bold; border-bottom: 1px solid #eee; }
+        .card-content { margin-top: 10px; font-size: 13px; line-height: 1.5; }
+        .signature { position: absolute; bottom: 15px; right: 15px; text-align: center; }
+        .sig-img { font-family: 'Brush Script MT', cursive; font-size: 18px; color: blue; border-bottom: 1px solid #333; }
+
+        /* Forms */
+        input, textarea, select { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
+        
+        /* Sidebar/Menu */
+        .menu-icon { font-size: 24px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="top-nav">
+    <div style="font-weight:bold; color:var(--primary);">AVYA - AVYA</div>
+    <div class="menu-icon" onclick="toggleMenu()">☰</div>
+</div>
+
+<div class="container">
+    <div id="notice-bar">📢 सूचना: अखंड विश्व युवा अर्चना सदस्यता अभियान में आपका स्वागत है।</div>
+
+    <div id="page-auth">
+        <div class="card-box">
+            <h3>Login / Register</h3>
+            <select id="role-select" onchange="toggleLoginUI()">
+                <option value="member">Member (OTP Login)</option>
+                <option value="owner">Owner Login</option>
+                <option value="admin">Admin Login</option>
+            </select>
+            
+            <div id="otp-section">
+                <input type="text" id="phone" placeholder="Mobile Number">
+                <button class="btn btn-primary" onclick="sendOTP()">Get OTP</button>
+                <div id="otp-input" class="hidden">
+                    <input type="text" id="otp" placeholder="Enter 4 Digit OTP">
+                    <button class="btn btn-sec" onclick="verifyOTP()">Verify & Continue</button>
+                </div>
+            </div>
+
+            <div id="creds-section" class="hidden">
+                <input type="text" id="userId" placeholder="User ID">
+                <input type="password" id="pass" placeholder="Password">
+                <button class="btn btn-primary" onclick="verifyCreds()">Login</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-details" class="hidden">
+        <div class="card-box">
+            <h3>सदस्य विवरण फॉर्म</h3>
+            <input type="text" id="fName" placeholder="पूरा नाम">
+            <input type="text" id="fFather" placeholder="पिता का नाम">
+            <input type="date" id="fDob" title="DOB">
+            <input type="text" id="fAadhar" placeholder="आधार कार्ड नंबर">
+            <button class="btn btn-primary" onclick="submitDetails()">Submit Details</button>
+        </div>
+    </div>
+
+    <div id="page-home" class="hidden">
+        <div class="card-box">
+            <h2>स्वागत है, <span id="user-display"></span></h2>
+            <p>आप AVYA के सदस्य बन चुके हैं। मेनू से अपना कार्ड डाउनलोड करें।</p>
+            <div id="gallery-area">
+                <h4>गैलरी / अपडेट्स</h4>
+                <div style="height:100px; background:#ddd; border-radius:10px; display:flex; align-items:center; justify-content:center;">Photo/Video Area</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-card" class="hidden">
+        <div id="membership-card">
+            <div class="card-logo">अखंड विश्व युवा अर्चना (AVYA)</div>
+            <div class="card-content">
+                <b>नाम:</b> <span id="c-name"></span><br>
+                <b>पिता:</b> <span id="c-father"></span><br>
+                <b>जन्म तिथि:</b> <span id="c-dob"></span><br>
+                <b>आधार:</b> <span id="c-aadhar"></span><br>
+                <b>संपर्क:</b> <span id="c-phone"></span>
+            </div>
+            <div class="signature">
+                <div class="sig-img">Owner Signature</div>
+                <div style="font-size:8px;">Authorized Signatory</div>
+            </div>
+        </div>
+        <button class="btn btn-sec" onclick="window.print()">Download Card (PDF)</button>
+        <button class="btn" onclick="showPage('page-home')">Back</button>
+    </div>
+
+    <div id="page-owner" class="hidden">
+        <div class="card-box">
+            <h3>Owner Control Panel</h3>
+            <button class="btn btn-primary" onclick="showAdminMaker()">Create New Admin</button>
+            <hr>
+            <h4>Notice Board Control</h4>
+            <textarea id="admin-notice" placeholder="Write notice here..."></textarea>
+            <button class="btn btn-sec" onclick="updateNotice()">Post Notice</button>
+            <hr>
+            <h4>Manage Members</h4>
+            <div id="member-list" style="font-size:12px; text-align:left;">
+                - Rahul Singh (Location: Delhi) <button onclick="alert('Edit Access')">Edit</button><br>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let userData = {};
+
+    function toggleLoginUI() {
+        let role = document.getElementById('role-select').value;
+        document.getElementById('otp-section').classList.toggle('hidden', role !== 'member');
+        document.getElementById('creds-section').classList.toggle('hidden', role === 'member');
+    }
+
+    function sendOTP() {
+        let ph = document.getElementById('phone').value;
+        if(ph.length < 10) { alert("Sahi number dalein"); return; }
+        alert("OTP sent to " + ph);
+        document.getElementById('otp-input').classList.remove('hidden');
+    }
+
+    function verifyOTP() {
+        alert("Phone Verified!");
+        showPage('page-details');
+    }
+
+    function verifyCreds() {
+        let id = document.getElementById('userId').value;
+        let ps = document.getElementById('pass').value;
+        let role = document.getElementById('role-select').value;
+
+        if(role === 'owner' && id === "NAB200212" && ps === "Nab200209") {
+            showPage('page-owner');
+        } else if(role === 'admin') {
+            alert("Admin Access Granted");
+            showPage('page-owner'); // Admin also sees dashboard but with less power
+        } else {
+            alert("Wrong Credentials!");
+        }
+    }
+
+    function submitDetails() {
+        userData = {
+            name: document.getElementById('fName').value,
+            father: document.getElementById('fFather').value,
+            dob: document.getElementById('fDob').value,
+            aadhar: document.getElementById('fAadhar').value,
+            phone: document.getElementById('phone').value
+        };
+        document.getElementById('user-display').innerText = userData.name;
+        showPage('page-home');
+    }
+
+    function showPage(pageId) {
+        document.querySelectorAll('.container > div').forEach(div => {
+            if(div.id !== 'notice-bar') div.classList.add('hidden');
+        });
+        document.getElementById(pageId).classList.remove('hidden');
+    }
+
+    function toggleMenu() {
+        let action = confirm("Go to ID Card Download?");
+        if(action) {
+            document.getElementById('c-name').innerText = userData.name || "---";
+            document.getElementById('c-father').innerText = userData.father || "---";
+            document.getElementById('c-dob').innerText = userData.dob || "---";
+            document.getElementById('c-aadhar').innerText = "XXXX-XXXX-" + (userData.aadhar ? userData.aadhar.slice(-4) : "0000");
+            document.getElementById('c-phone').innerText = userData.phone || "---";
+            showPage('page-card');
+        }
+    }
+
+    function updateNotice() {
+        let msg = document.getElementById('admin-notice').value;
+        document.getElementById('notice-bar').innerText = "📢 सूचना: " + msg;
+        alert("Notice Updated for all members!");
+    }
+
+    function showAdminMaker() {
+        let ph = prompt("Admin ka Phone Number dalein:");
+        let aa = prompt("Admin ka Aadhar Number dalein:");
+        if(ph && aa) {
+            alert("Admin creation OTP sent to " + ph + ". Verification ke baad Admin active ho jayega.");
+        }
+    }
+</script>
+
+</body>
+</html>
